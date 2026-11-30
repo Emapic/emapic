@@ -9,6 +9,14 @@ var passport = require('passport'),
 
 const Op = sequelize.Op;
 
+const defaultAvatarPath = 'public/images/default-avatar.png';
+
+function sendAvatar(res, user) {
+    let avatar = user.avatar;
+    Utils.sendImageSafely(res, avatar === null || avatar.length === 0 ?
+        defaultAvatarPath : Buffer.from(avatar));
+}
+
 function translateErrorCodeToMsg(errorCode) {
     switch (errorCode) {
         case "answer_img_invalid":
@@ -364,14 +372,7 @@ module.exports = function(app) {
     });
 
     app.get('/avatar', requireRole(null), function(req, res){
-        if (req.user.avatar === null || req.user.avatar.length === 0) {
-            res.contentType("image/png");
-            res.send(fs.readFileSync("public/images/default-avatar.png"));
-        } else {
-            var buffer = Buffer.from(req.user.avatar);
-            res.contentType(Utils.getFileMimeType(buffer, 'image/png'));
-            res.send(buffer);
-        }
+        sendAvatar(res, req.user);
     });
 
     app.get('/avatar/:login', function(req, res){
@@ -379,14 +380,7 @@ module.exports = function(app) {
             if (user === null) {
                 return res.send(404);   // HTTP status 404: NotFound
             }
-            if (user.avatar === null || user.avatar.length === 0) {
-                res.contentType("image/png");
-                res.send(fs.readFileSync("public/images/default-avatar.png"));
-            } else {
-                var buffer = Buffer.from(user.avatar);
-                res.contentType(Utils.getFileMimeType(buffer, 'image/png'));
-                res.send(buffer);
-            }
+            sendAvatar(res, user);
         });
     });
 
@@ -395,26 +389,23 @@ module.exports = function(app) {
             if (answer === null || answer.img === null || answer.img.length === 0) {
                 return res.send(404);   // HTTP status 404: NotFound
             }
-            var buffer = Buffer.from(answer.img);
-            res.contentType(Utils.getFileMimeType(buffer, 'image/png'));
-            res.send(buffer);
+            Utils.sendImageSafely(res, Buffer.from(answer.img));
         });
     });
 
     app.get('/thumbnails/survey/:size/:id', function(req, res){
+        let img;
         try {
-            var img = fs.readFileSync('thumbnails/survey/' + req.params.size.trim() + '/' + req.params.id.trim() + '.png');
-            res.contentType("image/png");
-            res.send(img);
+            img = fs.readFileSync('thumbnails/survey/' + req.params.size.trim() + '/' + req.params.id.trim() + '.png');
         } catch (e) {
             try {
-                var imgDefault = fs.readFileSync('thumbnails/survey/' + req.params.size.trim() + '/default.png');
-                res.contentType("image/png");
-                res.send(imgDefault);
+                img = fs.readFileSync('thumbnails/survey/' + req.params.size.trim() + '/default.png');
             } catch (err) {
                 return res.send(404);   // HTTP status 404: NotFound
             }
         }
+        res.contentType('image/png');
+        res.send(img);
     });
 
     app.get('/', function(req, res) {

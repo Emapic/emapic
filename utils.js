@@ -493,6 +493,20 @@ module.exports = function(app) {
                 ignoreImage: true,
                 singleNewLineParagraphs: true
             });
+        },
+
+        sendImageSafely: function(res, input, mimeType) {
+            let isBuffer = Buffer.isBuffer(input);
+            res.contentType(mimeType || Utils.getFileMimeType(input, 'image/png'));
+            if (isSvg(isBuffer ? input : fs.readFileSync(input))) {
+                res.set('X-Content-Type-Options', 'nosniff');
+                res.set('Content-Disposition', 'attachment');
+            }
+            if (isBuffer) {
+                res.send(input);
+            } else {
+                fs.createReadStream(input).pipe(res);
+            }
         }
     };
 };

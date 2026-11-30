@@ -209,8 +209,7 @@ module.exports = function(app) {
                     if (data === null || data.path === null || data.mime_type === null) {
                         return res.send(404);   // HTTP status 404: NotFound
                     }
-                    res.contentType(data.mime_type);
-                    fs.createReadStream(data.path).pipe(res);
+                    Utils.sendImageSafely(res, data.path, data.mime_type);
                 });
             } else {
                 res.status(403).json({ error_code: 'forbidden_access', error: 'you don\'t have the required permissions.' });
@@ -241,8 +240,7 @@ module.exports = function(app) {
                     if (data === null || data.path === null || data.mime_type === null) {
                         return res.send(404);   // HTTP status 404: NotFound
                     }
-                    res.contentType(data.mime_type);
-                    fs.createReadStream(data.path).pipe(res);
+                    Utils.sendImageSafely(res, data.path, data.mime_type);
                 });
             } else {
                 res.status(403).json({ error_code: 'forbidden_access', error: 'you don\'t have the required permissions.' });
