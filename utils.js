@@ -401,7 +401,7 @@ module.exports = function(app) {
         getFileMetadata: function(input) {
             var metadata;
             fileType.fromBuffer(Buffer.isBuffer(input) ? input : readChunk.sync(input, 0, imageType.minimumBytes)).then(function(result) {
-                metadata = result;
+                metadata = result || null;
             }).catch(function(err) {
                 logger.error('Internal server error while retrieving metadata from file: ' + err);
                 metadata = null;
