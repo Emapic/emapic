@@ -14,6 +14,9 @@ var passport = require('passport'),
     utils = require('./utils_auth'),
     sequelize = models.sequelize;
 
+// Max avatar file size is 250 KB
+const maxAvatarFileSize = 250000;
+
 module.exports = function(app) {
 
     utils(app);
@@ -217,7 +220,19 @@ module.exports = function(app) {
         };
 
         if (req.files.avatar) {
+            if (req.files.avatar.size > maxAvatarFileSize) {
+                req.session.error = 'avatar_file_too_big_msg';
+                Utils.copyBodyToLocals(req, res);
+                return res.render('signup', {layout: 'layouts/main'});
+            }
+
             user.avatar = fs.readFileSync(req.files.avatar.path);
+
+            if (!(Utils.isImage(user.avatar))) {
+                req.session.error = 'avatar_file_invalid_msg';
+                Utils.copyBodyToLocals(req, res);
+                return res.render('signup', {layout: 'layouts/main'});
+            }
         } else {
             user.avatar = null;
         }
@@ -382,16 +397,20 @@ module.exports = function(app) {
                     return res.render('profile', {layout: 'layouts/main'});
                 });
             });
-        } else if (req.files && req.files.avatar) {
-            // Avatar update
-            // Max avatar file size is 250 KB
-            if (req.files.avatar.size > 250000) {
+        } else if (req.files && req.files.avatar) { // Avatar update
+            if (req.files.avatar.size > maxAvatarFileSize) {
                 req.session.error = 'avatar_file_too_big_msg';
-                res.redirect('/profile');
-                return;
+                return res.redirect('/profile');
             }
+
             var isNull = req.files.avatar.size === 0;
             req.user.avatar = isNull ? null : fs.readFileSync(req.files.avatar.path);
+
+            if (!isNull && !(Utils.isImage(req.user.avatar))) {
+                req.session.error = 'avatar_file_invalid_msg';
+                return res.redirect('/profile');
+            }
+
             req.user.save().then(function(user) {
                 if (isNull) {
                     req.session.success = 'delete_avatar_success_msg';

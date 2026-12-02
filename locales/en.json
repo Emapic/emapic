@@ -288,6 +288,7 @@
 	"delete_avatar_error_msg": "The avatar has not been deleted successfully.",
 	"delete_avatar_success_msg": "The avatar has been deleted successfully.",
 	"avatar_file_too_big_msg": "The avatar file is too big.",
+	"avatar_file_invalid_msg": "The avatar file is not a valid image file.",
 	"update_password_error_msg": "The password has not been updated successfully.",
 	"update_password_success_msg": "The password has been updated successfully.",
 	"update_preferences_error_msg": "Your preferences have not been updated successfully.",
