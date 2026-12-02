@@ -207,7 +207,7 @@ module.exports = function(app) {
             (req.ip === '127.0.0.1' && (req.hostname === '127.0.0.1' || req.hostname === 'localhost'))) {
                 return survey.getCustomSingleMarkerImageData().then(function(data) {
                     if (data === null || data.path === null || data.mime_type === null) {
-                        return res.send(404);   // HTTP status 404: NotFound
+                        return res.sendStatus(404);   // HTTP status 404: NotFound
                     }
                     Utils.sendImageSafely(res, data.path, data.mime_type);
                 });
@@ -221,7 +221,7 @@ module.exports = function(app) {
         var answrId = parseInt(req.params.answrId, 10),
             qstnId = parseInt(req.params.qstnId, 10);
         if (isNaN(qstnId) || isNaN(answrId)) {
-            return res.send(404);   // HTTP status 404: NotFound
+            return res.sendStatus(404);   // HTTP status 404: NotFound
         }
         return Promise.join(models.Survey.scope('includeAuthor').findByPk(Utils.decryptSurveyId(req.params.surveyId)),
           ('user' in req) ? req.user.isAdmin() : Promise.resolve(false), function(survey, isAdmin) {
@@ -238,7 +238,7 @@ module.exports = function(app) {
             (req.ip === '127.0.0.1' && (req.hostname === '127.0.0.1' || req.hostname === 'localhost'))) {
                 return survey.getAnswerImageData(qstnId, answrId).then(function(data) {
                     if (data === null || data.path === null || data.mime_type === null) {
-                        return res.send(404);   // HTTP status 404: NotFound
+                        return res.sendStatus(404);   // HTTP status 404: NotFound
                     }
                     Utils.sendImageSafely(res, data.path, data.mime_type);
                 });

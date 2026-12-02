@@ -427,15 +427,24 @@ module.exports = function(sequelize, DataTypes) {
     };
 
     Survey.associate = function(models) {
-        // Scope must be added here because models.Vote must be already defined
-        Survey.addScope('includeVotes', {
-            include: [models.Vote]
-        });
         Survey.addScope('includeAuthor', {
             include: [{model: models.User, as: 'owner'}]
         });
         Survey.belongsTo(models.User, {as: 'owner', foreignKey: 'owner_id'});
         models.User.hasMany(Survey, {foreignKey: 'owner_id'});
+
+        // Scope must be added here because models.Vote must be already defined
+        Survey.addScope('includeVotes', {
+            include: [models.Vote]
+        });
+
+        // Scopes must be added here because Survey's scopes must be already defined
+        models.Question.addScope('includeAuthor', {
+            include: [Survey.scope('includeAuthor')]
+        });
+        models.Answer.addScope('includeAuthor', {
+            include: [models.Question.scope('includeAuthor')]
+        });
     };
 
     Survey.checkValidPost = function(req) {

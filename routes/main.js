@@ -378,18 +378,26 @@ module.exports = function(app) {
     app.get('/avatar/:login', function(req, res){
         models.User.scope({method: ['findByLogin', req.params.login.trim()]}).findOne().then(function(user) {
             if (user === null) {
-                return res.send(404);   // HTTP status 404: NotFound
+                return res.sendStatus(404);   // HTTP status 404: NotFound
             }
             sendAvatar(res, user);
         });
     });
 
     app.get('/answer_img/:id', function(req, res){
-        models.Answer.findByPk(req.params.id).then(function(answer) {
+        return Promise.join(models.Answer.scope('includeAuthor').findByPk(req.params.id),
+          ('user' in req) ? req.user.isAdmin() : Promise.resolve(false), function(answer, isAdmin) {
             if (answer === null || answer.img === null || answer.img.length === 0) {
-                return res.send(404);   // HTTP status 404: NotFound
+                return res.sendStatus(404);   // HTTP status 404: NotFound
             }
-            Utils.sendImageSafely(res, Buffer.from(answer.img));
+            // Is admin or survey has been opened
+            if (isAdmin || (answer.Question.Survey.already_opened) ||
+              // Data required by the owner
+              (req.user && answer.Question.Survey.owner.id === req.user.id)) {
+                return Utils.sendImageSafely(res, Buffer.from(answer.img));
+            } else {
+                return res.sendStatus(403);   // HTTP status 403: Forbidden
+            }
         });
     });
 
@@ -401,7 +409,7 @@ module.exports = function(app) {
             try {
                 img = fs.readFileSync('thumbnails/survey/' + req.params.size.trim() + '/default.png');
             } catch (err) {
-                return res.send(404);   // HTTP status 404: NotFound
+                return res.sendStatus(404);   // HTTP status 404: NotFound
             }
         }
         res.contentType('image/png');

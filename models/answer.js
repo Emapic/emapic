@@ -24,6 +24,9 @@ module.exports = function(sequelize, DataTypes) {
     };
 
     Answer.associate = function(models) {
+        Answer.addScope('includeQuestion', {
+            include: [models.Question]
+        });
         Answer.belongsTo(models.Question, {foreignKey: 'question_id'});
         models.Question.hasMany(Answer.scope('defaultOrdering'), {foreignKey: 'question_id'});
     };

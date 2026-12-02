@@ -372,16 +372,22 @@ module.exports = function(sequelize, DataTypes) {
     };
 
     Question.associate = function(models) {
-        // Scope must be added here because models.Answer must be already defined
-        Question.addScope('includeAnswers', {
-            include: [models.Answer],
-            order: Utils.createOrderArray(Question.getDefaultOrder()).concat(Utils.createOrderArray(models.Answer.getDefaultOrder(), models.Answer))
-        });
         Question.addScope('includeSurvey', {
             include: [models.Survey]
         });
         Question.belongsTo(models.Survey, {foreignKey: 'survey_id'});
         models.Survey.hasMany(Question.scope('defaultOrdering'), {foreignKey: 'survey_id'});
+
+        // Scope must be added here because models.Answer must be already defined
+        Question.addScope('includeAnswers', {
+            include: [models.Answer],
+            order: Utils.createOrderArray(Question.getDefaultOrder()).concat(Utils.createOrderArray(models.Answer.getDefaultOrder(), models.Answer))
+        });
+
+        // Scope must be added here because Question's scopes must be already defined
+        models.Answer.addScope('includeSurvey', {
+            include: [Question.scope('includeSurvey')]
+        });
     };
 
     Question.checkValidPost = function(req) {
