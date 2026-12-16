@@ -204,7 +204,7 @@ module.exports = function(app) {
             var dir = url.parse(req.url).pathname + '?';
             for (var i in req.query) {
                 if (i !== 'page') {
-                    dir += i + '=' + req.query[i] + '&';
+                    dir += encodeURIComponent(i) + '=' + encodeURIComponent(req.query[i]) + '&';
                 }
             }
             return dir;
